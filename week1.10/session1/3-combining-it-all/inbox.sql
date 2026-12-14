@@ -1,123 +1,85 @@
--- Week 1.10, Session 1, Task 3: Inbox
--- Each query answers one email; the comment below it is the one-line reply.
+-- inbox task
 
--- ============================================================
--- EMAIL 1 - Average delivery fee (2 decimal places)
--- ============================================================
-SELECT ROUND(AVG(delivery_fee), 2) AS average_delivery_fee
-FROM orders;
+-- email 1 - average delivery fee
+select round(avg(delivery_fee), 2) from orders;
+-- average delivery fee is 2.37
 
--- The average delivery fee across all orders is £2.37.
+-- email 2 - customers with no phone
+select count(*) from customers where phone is null;
+-- 56 customers have no phone number
 
--- ============================================================
--- EMAIL 2 - Customers with no phone number
--- ============================================================
-SELECT COUNT(*) AS customers_without_phone
-FROM customers
-WHERE phone IS NULL;
+-- email 3 - restaurants per cuisine
+select cuisine, count(*)
+from restaurants
+group by cuisine
+order by 2 desc;
+-- italian and indian have the most, 4 each
 
--- 56 customers have no phone number on file.
+-- email 4 - orders with no driver
+select count(*) from orders where driver_id is null;
+-- 51 orders still need a driver
 
--- ============================================================
--- EMAIL 3 - Restaurants per cuisine
--- ============================================================
-SELECT cuisine, COUNT(*) AS restaurant_count
-FROM restaurants
-GROUP BY cuisine
-ORDER BY restaurant_count DESC, cuisine ASC;
+-- email 5 - busiest restaurant
+select restaurant_id, count(*) as orders
+from orders
+group by restaurant_id
+order by orders desc
+limit 1;
+-- restaurant 1 has the most orders, 200
 
--- The most common cuisines are Italian and Indian with 4 restaurants each;
--- the other eleven cuisines all have 2.
+-- email 6 - most orders by one driver
+select driver_id, count(*) as delivered
+from orders
+where status = 'delivered'
+group by driver_id
+order by delivered desc
+limit 1;
+-- the busiest driver delivered 87 orders
 
--- ============================================================
--- EMAIL 4 - Orders with no driver yet
--- ============================================================
-SELECT COUNT(*) AS orders_without_driver
-FROM orders
-WHERE driver_id IS NULL;
+-- email 7 - most common rating
+select rating, count(*)
+from reviews
+group by rating
+order by 2 desc
+limit 1;
+-- 5 stars, given 158 times
 
--- 51 orders don't have a driver yet.
+-- email 8 - cuisines with more than 3 restaurants
+select cuisine, count(*)
+from restaurants
+group by cuisine
+having count(*) > 3;
+-- only italian and indian, 4 each
 
--- ============================================================
--- EMAIL 5 - Busiest restaurant
--- ============================================================
-SELECT restaurant_id, COUNT(*) AS order_count
-FROM orders
-GROUP BY restaurant_id
-ORDER BY order_count DESC
-LIMIT 1;
+-- email 9 - any empty menus?
+select r.restaurant_id, r.name
+from restaurants r
+left join menu_items m on m.restaurant_id = r.restaurant_id
+where m.item_id is null;
+-- none, every restaurant has items
 
--- Restaurant 1 (Bella Napoli) has taken the most orders, 200 in total.
+-- and the smallest menu
+select r.name, count(m.item_id) as items
+from restaurants r
+left join menu_items m on m.restaurant_id = r.restaurant_id
+group by r.restaurant_id
+order by items
+limit 3;
+-- smallest menus have 8 items
 
--- ============================================================
--- EMAIL 6 - Most orders delivered by one driver
--- ============================================================
-SELECT driver_id, COUNT(*) AS order_count
-FROM orders
-WHERE driver_id IS NOT NULL
-  AND status = 'delivered'
-GROUP BY driver_id
-ORDER BY order_count DESC
-LIMIT 1;
+-- email 10 - referrals
+select referred_by, count(*)
+from customers
+where referred_by is not null
+group by referred_by
+having count(*) > 1;
+-- nobody referred more than one person
 
--- The busiest driver has delivered 87 orders - worth checking that's not too many.
-
--- ============================================================
--- EMAIL 7 - Most common star rating
--- ============================================================
-SELECT rating, COUNT(*) AS times_given
-FROM reviews
-GROUP BY rating
-ORDER BY times_given DESC
-LIMIT 1;
-
--- 5 stars is the most common rating, given 158 times.
-
--- ============================================================
--- EMAIL 8 - Cuisines with more than 3 restaurants
--- ============================================================
-SELECT cuisine, COUNT(*) AS restaurant_count
-FROM restaurants
-GROUP BY cuisine
-HAVING COUNT(*) > 3
-ORDER BY restaurant_count DESC;
-
--- Only Italian and Indian have more than 3 restaurants (4 each).
-
--- ============================================================
--- EMAIL 9 - Empty menus? And the smallest ones
--- ============================================================
-SELECT COUNT(*) AS restaurants_without_items
-FROM restaurants r
-LEFT JOIN menu_items m
-  ON m.restaurant_id = r.restaurant_id
-WHERE m.item_id IS NULL;
-
-SELECT r.name, COUNT(m.item_id) AS item_count
-FROM restaurants r
-LEFT JOIN menu_items m
-  ON m.restaurant_id = r.restaurant_id
-GROUP BY r.restaurant_id
-ORDER BY item_count ASC, r.name ASC
-LIMIT 3;
-
--- Yes, every restaurant has at least one item; the smallest menus hold 8 items
--- (Brooklyn Burger Co, Seoul Kitchen, Sakura House and Island Pot are tied).
-
--- ============================================================
--- EMAIL 10 - Referrals
--- ============================================================
-SELECT referred_by, COUNT(*) AS referred_count
-FROM customers
-WHERE referred_by IS NOT NULL
-GROUP BY referred_by
-HAVING COUNT(*) > 1;
-
-SELECT referred_by, COUNT(*) AS referred_count
-FROM customers
-WHERE referred_by IS NOT NULL
-GROUP BY referred_by
-ORDER BY referred_count DESC, referred_by ASC
-LIMIT 1;
-
--- Nobody was referred more than once; customers 6 and 67 are tied with 2 referrals each.
+-- who referred the most then
+select referred_by, count(*) as refs
+from customers
+where referred_by is not null
+group by referred_by
+order by refs desc
+limit 1;
+-- customers 6 and 67 both referred 2

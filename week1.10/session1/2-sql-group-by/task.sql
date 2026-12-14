@@ -1,67 +1,57 @@
--- Week 1.10, Session 1, Task 2: SQL GROUP BY
--- One row per group, with an aggregate computed inside each group.
+-- group by practice
 
--- 1. How many restaurants are there for each cuisine?
-SELECT cuisine, COUNT(*) AS restaurant_count
-FROM restaurants
-GROUP BY cuisine
-ORDER BY restaurant_count DESC, cuisine ASC;
+-- restaurants per cuisine
+select cuisine, count(*)
+from restaurants
+group by cuisine
+order by 2 desc;
 
--- 2. How many menu items does each restaurant have?
-SELECT restaurant_id, COUNT(*) AS item_count
-FROM menu_items
-GROUP BY restaurant_id
-ORDER BY item_count DESC;
+-- menu items per restaurant
+select restaurant_id, count(*)
+from menu_items
+group by restaurant_id
+order by 2 desc;
 
--- 3. What is the average price of a menu item per restaurant,
---    rounded to 2 decimal places, most expensive first?
-SELECT restaurant_id,
-       ROUND(AVG(price), 2) AS average_price
-FROM menu_items
-GROUP BY restaurant_id
-ORDER BY average_price DESC;
+-- average price per restaurant
+select restaurant_id, round(avg(price), 2)
+from menu_items
+group by restaurant_id
+order by 2 desc;
 
--- 4. How many vegetarian items does each restaurant offer?
-SELECT restaurant_id, COUNT(*) AS vegetarian_items
-FROM menu_items
-WHERE is_vegetarian = 1
-GROUP BY restaurant_id;
+-- veg items per restaurant
+select restaurant_id, count(*)
+from menu_items
+where is_vegetarian = 1
+group by restaurant_id;
 
--- 5. How many orders are there per status?
-SELECT status, COUNT(*) AS order_count
-FROM orders
-GROUP BY status
-ORDER BY order_count DESC;
+-- orders per status
+select status, count(*)
+from orders
+group by status
+order by 2 desc;
 
--- 6. What is the average delivery fee per status, to 2 decimal places?
-SELECT status,
-       ROUND(AVG(delivery_fee), 2) AS average_delivery_fee
-FROM orders
-GROUP BY status;
+-- average fee per status
+select status, round(avg(delivery_fee), 2)
+from orders
+group by status;
 
--- 7. How many reviews are there for each star rating?
-SELECT rating, COUNT(*) AS review_count
-FROM reviews
-GROUP BY rating
-ORDER BY rating DESC;
+-- reviews per rating
+select rating, count(*)
+from reviews
+group by rating
+order by rating desc;
 
--- 8. HAVING filters groups, WHERE filters rows.
---    Which restaurants have fewer than 20 orders?
-SELECT restaurant_id, COUNT(*) AS order_count
-FROM orders
-GROUP BY restaurant_id
-HAVING COUNT(*) < 20
-ORDER BY order_count ASC;
+-- restaurants with under 20 orders (having filters groups)
+select restaurant_id, count(*)
+from orders
+group by restaurant_id
+having count(*) < 20;
 
--- 9. Which restaurants have at least 3 vegetarian items and an average
---    vegetarian price above 8.00? Show the 5 most expensive averages.
-SELECT restaurant_id,
-       ROUND(AVG(price), 2) AS average_price,
-       COUNT(*)             AS vegetarian_items
-FROM menu_items
-WHERE is_vegetarian = 1
-GROUP BY restaurant_id
-HAVING COUNT(*) >= 3
-   AND AVG(price) > 8.00
-ORDER BY average_price DESC
-LIMIT 5;
+-- veg restaurants: 3+ veg items and avg veg price over 8
+select restaurant_id, round(avg(price), 2), count(*)
+from menu_items
+where is_vegetarian = 1
+group by restaurant_id
+having count(*) >= 3 and avg(price) > 8
+order by 2 desc
+limit 5;
